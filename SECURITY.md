@@ -17,6 +17,29 @@ Do **not** open a public issue for an exploitable security problem. Please inclu
 - impact and attack preconditions;
 - any suggested mitigation or fix.
 
+We aim to acknowledge reports within 3 business days and coordinate disclosure after a fix and advisory are ready. Please allow a reasonable remediation window before public disclosure.
+
+## Automated security controls
+
+| Control | Purpose |
+| --- | --- |
+| GitHub Secret Scanning + Push Protection | Blocks known secrets and provider patterns before they reach the repository |
+| CodeQL for Rust | Static analysis for security issues in source code |
+| `cargo-audit` | Checks the locked dependency graph against RustSec advisories |
+| `cargo-deny` | Enforces allowed dependency licenses, bans wildcard requirements, and rejects unknown sources |
+| Dependency Review | Blocks pull requests that introduce high-severity vulnerable dependencies |
+| Dependabot | Proposes grouped Cargo and GitHub Actions updates; security updates are enabled |
+| OpenSSF Scorecard | Reports supply-chain and repository security posture |
+| Private vulnerability reporting | Provides a private channel for coordinated disclosure |
+
+## Security invariants
+
+- Project source forbids `unsafe` through Cargo lints.
+- Untrusted network input must not cause panics on runtime paths.
+- Network exchanges use explicit timeouts and bounded buffers.
+- Upstream responses must match the request transaction ID and question.
+- Unsupported configuration is surfaced explicitly rather than handled by silent fallback.
+
 ## Threat model notes
 
 The daemon is intended to run on untrusted networks and process DNS packets from arbitrary clients and upstream servers. Areas that need especially careful review include:

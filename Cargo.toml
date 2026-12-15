@@ -31,3 +31,11 @@ tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 lto = "thin"
 codegen-units = 1
 strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"

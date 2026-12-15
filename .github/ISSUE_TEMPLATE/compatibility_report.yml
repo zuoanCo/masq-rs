@@ -1,0 +1,75 @@
+name: dnsmasq compatibility report
+description: Report a behavioral difference between real dnsmasq and masq-rs
+title: '[compat]: '
+labels: ['compatibility', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Compatibility reports are the highest-value input for masq-rs. A minimal reproducible case is much more useful than a broad feature list.
+  - type: input
+    id: dnsmasq_version
+    attributes:
+      label: dnsmasq version
+      description: Output of dnsmasq --version, or the upstream version/distribution package.
+      placeholder: dnsmasq 2.90
+    validations:
+      required: true
+  - type: input
+    id: masq_version
+    attributes:
+      label: masq-rs version or commit
+      placeholder: masqd 0.1.0 / commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal dnsmasq configuration
+      description: The smallest config that demonstrates the difference.
+      render: ini
+    validations:
+      required: true
+  - type: textarea
+    id: query
+    attributes:
+      label: Query or client interaction
+      description: The DNS query, DHCP exchange, or command used.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: dnsmasq_behavior
+    attributes:
+      label: Real dnsmasq behavior
+      description: Exact response, logs, exit code, or observable behavior.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: masq_behavior
+    attributes:
+      label: masq-rs behavior
+      description: Exact response, logs, warning, exit code, or missing behavior.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Migration impact
+      options:
+        - Blocks migration from dnsmasq
+        - Painful but has a workaround
+        - Nice-to-have parity
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I removed secrets and private network data.
+          required: true
+        - label: I searched existing compatibility issues and documentation.
+          required: true

@@ -35,6 +35,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#compatibility">Compatibility</a> ·
   <a href="#roadmap">Roadmap</a> ·
+  <a href="#project-standards--automation">Standards &amp; automation</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
@@ -231,12 +232,14 @@ Status snapshot for the current DNS MVP:
 
 ## Development & Quality
 
+Run the full local quality gate with the project script:
+
 ```bash
-cargo fmt --all -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-targets --all-features
-cargo build --release --locked
+./scripts/check.sh        # Linux / macOS / WSL
+.\scripts\check.ps1       # Windows PowerShell
 ```
+
+The gate runs formatting, Clippy, tests, a locked release build, and local documentation link validation. Full rules are in the [Engineering Standards](docs/engineering-standards.md).
 
 | Quality gate | Current state |
 | --- | --- |
@@ -247,6 +250,24 @@ cargo build --release --locked
 | Project `unsafe` | **0** in project code |
 
 All integration tests use local mock upstreams and require no external DNS or internet access.
+
+## Project Standards & Automation
+
+| Lifecycle stage | Bot / workflow | What it enforces |
+| --- | --- | --- |
+| **Code quality** | [`ci.yml`](.github/workflows/ci.yml) | `rustfmt`, `clippy -D warnings`, unit/integration tests, locked release build, and local documentation links |
+| **Security** | [`security.yml`](.github/workflows/security.yml) | CodeQL for Rust, `cargo-audit`, `cargo-deny`, and dependency review on pull requests |
+| **Supply chain** | [`scorecard.yml`](.github/workflows/scorecard.yml), [Dependabot](.github/dependabot.yml) | OpenSSF Scorecard SARIF analysis and grouped weekly Cargo / Actions updates |
+| **Pull request triage** | [`pr-automation.yml`](.github/workflows/pr-automation.yml) | Conventional Commits title validation, type labels, and path/area labels |
+| **Release management** | [`release-drafter.yml`](.github/workflows/release-drafter.yml), [`release.yml`](.github/workflows/release.yml) | Categorized draft release notes and checksummed Linux, Windows, and macOS artifacts on publish |
+| **Repository hygiene** | [`stale.yml`](.github/workflows/stale.yml), [`links.yml`](.github/workflows/links.yml) | Inactive issue/PR triage and weekly Markdown link checking |
+
+### Project policies and governance
+
+- [Engineering Standards](docs/engineering-standards.md) — safety boundaries, Rust conventions, testing rules, dependency policy, PR/release standards, and the enforcement map.
+- [Governance](GOVERNANCE.md) and [ADR process](docs/adr/README.md) — maintainer responsibilities, decision making, and architecture records.
+- [Code of Conduct](CODE_OF_CONDUCT.md), [Support](SUPPORT.md), and [Changelog](CHANGELOG.md).
+- Repository controls: protected `main`, required CI checks, squash-only merges, automatic branch deletion, Dependabot security updates, secret scanning push protection, and private vulnerability reporting.
 
 <details>
 <summary><strong>Non-goals and design boundaries</strong></summary>
@@ -282,4 +303,6 @@ at your option.
 <p align="center">
   <sub>Built with Rust · DNS protocol support via hickory-proto · Designed for measurable dnsmasq compatibility</sub>
 </p>
+
+
 

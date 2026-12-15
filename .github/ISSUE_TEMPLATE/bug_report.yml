@@ -1,0 +1,93 @@
+name: Bug report
+description: Report a reproducible defect in masq-rs or masqd
+title: '[bug]: '
+labels: ['bug', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please remove secrets, private hostnames, and real customer network captures before submitting.
+        For security vulnerabilities, use the private security advisory link instead.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What went wrong?
+      placeholder: A concise description of the defect.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - DNS over UDP
+        - DNS over TCP
+        - Cache
+        - Upstream forwarding
+        - Configuration parser
+        - CLI / logging
+        - Build / CI
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Output of masqd --version or the commit SHA.
+      placeholder: masqd 0.1.0 / commit SHA
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, architecture, and Rust version.
+      placeholder: Ubuntu 24.04 x86_64, Rust 1.85
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal configuration
+      description: The smallest masqd.conf that reproduces the issue. Remove sensitive data.
+      render: ini
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Commands, queries, or client behavior needed to reproduce the issue.
+      placeholder: |
+        1. Run masqd check ...
+        2. Start masqd ...
+        3. Run dig ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and logs
+      description: Include relevant logs, response hex, or error output.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I removed secrets and private data from the report.
+          required: true
+        - label: This is not a security vulnerability (those go through private reporting).
+          required: true

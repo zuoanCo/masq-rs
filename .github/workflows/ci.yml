@@ -39,5 +39,9 @@ jobs:
       - name: Run tests
         run: cargo test --all-targets --all-features
 
+      - name: Check local documentation links
+        run: python3 scripts/check_links.py
+
       - name: Build release binary
         run: cargo build --release --locked
+

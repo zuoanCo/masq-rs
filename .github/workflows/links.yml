@@ -1,0 +1,28 @@
+name: Documentation Links
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - 'docs/**'
+  schedule:
+    - cron: '47 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    name: Check Markdown links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Lychee link checker
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --no-progress --accept 200..=299,429 --exclude 'img.shields.io' './**/*.md'
+          fail: true
+          token: ${{ secrets.GITHUB_TOKEN }}

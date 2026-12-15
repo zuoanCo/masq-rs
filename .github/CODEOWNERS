@@ -1,0 +1,8 @@
+# Default owner for changes not matched by a more specific rule.
+* @zuoanCo
+
+/.github/ @zuoanCo
+/docs/ @zuoanCo
+/scripts/ @zuoanCo
+/src/ @zuoanCo
+/tests/ @zuoanCo

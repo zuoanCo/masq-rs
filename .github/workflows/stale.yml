@@ -1,0 +1,42 @@
+name: Stale Issue and PR Hygiene
+
+on:
+  schedule:
+    - cron: '30 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    name: Mark and close inactive items
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/stale@v11.0.0
+        with:
+          days-before-issue-stale: 60
+          days-before-issue-close: 14
+          days-before-pr-stale: 30
+          days-before-pr-close: 14
+          operations-per-run: 100
+          remove-stale-when-updated: true
+          exempt-all-milestones: true
+          exempt-draft-pr: true
+          exempt-issue-labels: 'pinned,security,good first issue,help wanted'
+          exempt-pr-labels: 'pinned,security,dependencies,work-in-progress'
+          stale-issue-label: 'stale'
+          stale-pr-label: 'stale'
+          close-issue-reason: 'not_planned'
+          stale-issue-message: |
+            This issue has been automatically marked as stale because it has not had recent activity.
+            If it is still relevant, comment with updated context or reproduction details. It will be closed after 14 more days without activity.
+          close-issue-message: |
+            This issue was closed automatically after remaining inactive. If the problem is still relevant, reopen it with updated context.
+          stale-pr-message: |
+            This pull request has been automatically marked as stale because it has not had recent activity.
+            Rebase or comment to keep it active; it will be closed after 14 more days without activity.
+          close-pr-message: |
+            This pull request was closed automatically after remaining inactive. Feel free to reopen it with an updated branch.

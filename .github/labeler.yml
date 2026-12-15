@@ -1,0 +1,54 @@
+changed-files-labels-limit: 8
+
+'area: ci':
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - 'scripts/check.sh'
+          - 'scripts/check.ps1'
+
+'area: docs':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'README.md'
+          - 'CHANGELOG.md'
+          - 'CONTRIBUTING.md'
+          - 'GOVERNANCE.md'
+          - 'SUPPORT.md'
+          - 'SECURITY.md'
+          - 'CODE_OF_CONDUCT.md'
+          - 'docs/**'
+          - 'scripts/render_media.py'
+
+'area: dns':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/dns.rs'
+          - 'src/cache.rs'
+          - 'src/domain.rs'
+
+'area: config':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/config.rs'
+          - 'examples/**'
+
+'area: tests':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tests/**'
+
+'dependencies':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'Cargo.toml'
+          - 'Cargo.lock'
+          - 'deny.toml'
+
+'security':
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/security.yml'
+          - '.github/workflows/scorecard.yml'
+          - 'SECURITY.md'
+          - 'deny.toml'

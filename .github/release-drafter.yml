@@ -1,0 +1,104 @@
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+tag-prefix: 'v'
+replacers:
+  - target: 'change-title'
+    search: '/^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([^)]*\))?!?: (.*)$/'
+    replace: '\u$1'
+template: |
+  ## Highlights
+
+  $CHANGES
+
+  ## New Contributors
+
+  $NEW_CONTRIBUTORS
+
+  ## Release assets
+
+  Native artifacts are built and attached automatically when this release is published by the release workflow.
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION
+change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-title-escapes: '\<*_&'
+no-changes-template: '- No user-facing changes in this release.'
+categories:
+  - title: 'Breaking Changes'
+    semver-increment: 'major'
+    exclusive: true
+    when:
+      conventional:
+        breaking: true
+  - title: '🚀 Features'
+    semver-increment: 'minor'
+    exclusive: true
+    when:
+      conventional:
+        type: 'feat'
+  - title: '🐛 Bug Fixes'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      conventional:
+        type: 'fix'
+  - title: '📦 Dependency Updates'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      conventional:
+        scopes:
+          - 'deps'
+        types:
+          - 'build'
+          - 'chore'
+          - 'ci'
+          - 'fix'
+    collapse-after: 5
+  - title: '⚡ Performance'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      conventional:
+        type: 'perf'
+  - title: '📚 Documentation'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      conventional:
+        type: 'docs'
+  - title: '🧰 Maintenance'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      conventional:
+        types:
+          - 'build'
+          - 'chore'
+          - 'ci'
+          - 'refactor'
+          - 'revert'
+          - 'style'
+          - 'test'
+  - title: 'Other Changes'
+  - type: 'pre-exclude'
+    when:
+      label: 'skip-changelog'
+autolabeler:
+  - labels: ['documentation']
+    files:
+      - '*.md'
+      - 'docs/**/*'
+  - labels: ['dependencies']
+    files:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'deny.toml'
+  - labels: ['ci']
+    files:
+      - '.github/**'
+  - labels: ['security']
+    title:
+      - '/security|vulnerab|cve/i'
+  - labels: ['performance']
+    title:
+      - '/perf/i'

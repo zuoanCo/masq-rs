@@ -1,0 +1,57 @@
+name: Feature request
+description: Propose a capability or compatibility improvement
+title: '[feature]: '
+labels: ['enhancement', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for new capabilities. For a difference from real dnsmasq behavior, choose the compatibility report form instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What user or operator problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the desired behavior, configuration syntax, or API.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other approaches or workarounds did you evaluate?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - DNS
+        - DHCP
+        - Configuration compatibility
+        - Caching
+        - Observability / operations
+        - Security / hardening
+        - Developer tooling / CI
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and migration notes
+      description: Does this affect dnsmasq-style configuration or existing behavior?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I searched existing issues and milestones.
+          required: true
+        - label: I am willing to help test or implement this change.
+          required: false

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/zuoanCo/masq-rs/security/advisories/new
+    about: Report suspected vulnerabilities privately. Do not open a public issue.
+  - name: Configuration reference
+    url: https://github.com/zuoanCo/masq-rs/blob/main/docs/configuration.md
+    about: Review supported dnsmasq-style directives and semantics first.
+  - name: Contributing and engineering standards
+    url: https://github.com/zuoanCo/masq-rs/blob/main/CONTRIBUTING.md
+    about: Read the contribution workflow, quality gates, and engineering standards.
