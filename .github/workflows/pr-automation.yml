@@ -1,7 +1,7 @@
 name: Pull Request Automation
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
 
 permissions:
@@ -11,6 +11,8 @@ jobs:
   label:
     name: Label changed areas
     runs-on: ubuntu-latest
+    # Fork PRs receive a read-only GITHUB_TOKEN, so skip write actions there.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       pull-requests: write
@@ -25,6 +27,7 @@ jobs:
     name: Validate pull request title
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - name: Validate Conventional Commits title and apply type labels
@@ -57,7 +60,8 @@ jobs:
               labels.push('security');
             }
 
-            if (labels.length > 0) {
+            const isSameRepo = context.payload.pull_request.head.repo.full_name === context.repo.owner + '/' + context.repo.repo;
+            if (labels.length > 0 && isSameRepo) {
               await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
