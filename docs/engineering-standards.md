@@ -122,6 +122,7 @@ Significant changes require an ADR in [`docs/adr/`](adr/README.md), including ch
 | Unit/integration correctness | `ci.yml` — `cargo test --all-targets --all-features` |
 | Release build integrity | `ci.yml` — `cargo build --release --locked` |
 | Local documentation links | `ci.yml` — `scripts/check_links.py` |
+| Workflow syntax and expressions | ci.yml — ctionlint |
 | No project `unsafe` | `Cargo.toml` lints and Clippy |
 | Dependency licenses/bans | `security.yml` — `cargo-deny` |
 | Vulnerable dependencies | `security.yml` — `cargo-audit`, Dependency Review |
@@ -134,3 +135,4 @@ Significant changes require an ADR in [`docs/adr/`](adr/README.md), including ch
 | Release artifacts | `release.yml` — checksummed native binaries on publish |
 | Inactive issue/PR hygiene | `stale.yml` |
 | Broken external links | `links.yml` — weekly Lychee scan |
+

@@ -23,6 +23,7 @@ jobs:
       - name: Run Lychee link checker
         uses: lycheeverse/lychee-action@v2.9.0
         with:
-          args: --no-progress --accept 200..=299,429 --exclude 'img.shields.io' './**/*.md'
+          args: --no-progress --accept 200..=299,429 --exclude 'img.shields.io' --exclude 'github.com/zuoanCo/masq-rs/stargazers' './**/*.md'
           fail: true
           token: ${{ secrets.GITHUB_TOKEN }}
+

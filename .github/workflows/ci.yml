@@ -45,3 +45,14 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
 
+  workflow-lint:
+    name: Lint GitHub workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -shellcheck=
+

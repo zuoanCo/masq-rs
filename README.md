@@ -255,7 +255,7 @@ All integration tests use local mock upstreams and require no external DNS or in
 
 | Lifecycle stage | Bot / workflow | What it enforces |
 | --- | --- | --- |
-| **Code quality** | [`ci.yml`](.github/workflows/ci.yml) | `rustfmt`, `clippy -D warnings`, unit/integration tests, locked release build, and local documentation links |
+| **Code quality** | [`ci.yml`](.github/workflows/ci.yml) | `rustfmt`, `clippy -D warnings`, unit/integration tests, locked release build, documentation links, and `actionlint` |
 | **Security** | [`security.yml`](.github/workflows/security.yml) | CodeQL for Rust, `cargo-audit`, `cargo-deny`, and dependency review on pull requests |
 | **Supply chain** | [`scorecard.yml`](.github/workflows/scorecard.yml), [Dependabot](.github/dependabot.yml) | OpenSSF Scorecard SARIF analysis and grouped weekly Cargo / Actions updates |
 | **Pull request triage** | [`pr-automation.yml`](.github/workflows/pr-automation.yml) | Conventional Commits title validation, type labels, and path/area labels |
@@ -303,6 +303,8 @@ at your option.
 <p align="center">
   <sub>Built with Rust · DNS protocol support via hickory-proto · Designed for measurable dnsmasq compatibility</sub>
 </p>
+
+
 
 
 
