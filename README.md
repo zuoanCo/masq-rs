@@ -1,57 +1,158 @@
-# masq-rs
+<p align="center">
+  <img src="docs/assets/hero-banner.png" alt="masq-rs — Memory-safe DNS infrastructure, built for dnsmasq compatibility" width="100%">
+</p>
 
-**A memory-safe, dnsmasq-compatible DNS/DHCP daemon in Rust.**
+<p align="center">
+  <a href="https://github.com/zuoanCo/masq-rs/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/zuoanCo/masq-rs/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI status">
+  </a>
+  <a href="https://www.rust-lang.org/">
+    <img src="https://img.shields.io/badge/Rust-1.85%2B-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 1.85+">
+  </a>
+  <a href="#license">
+    <img src="https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-3EE6A8?style=for-the-badge" alt="MIT OR Apache-2.0 license">
+  </a>
+  <a href="#compatibility">
+    <img src="https://img.shields.io/badge/Status-Early%20Alpha-FFB75E?style=for-the-badge" alt="Early alpha status">
+  </a>
+  <a href="https://github.com/zuoanCo/masq-rs/stargazers">
+    <img src="https://img.shields.io/github/stars/zuoanCo/masq-rs?style=for-the-badge&logo=github&color=3EE6A8" alt="GitHub stars">
+  </a>
+</p>
 
-[![CI](https://github.com/zuoanCo/masq-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/zuoanCo/masq-rs/actions/workflows/ci.yml)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+<h1 align="center">masq-rs</h1>
 
-> **Status:** early alpha. The DNS MVP works and is covered by automated tests. DHCP, IPv6 router advertisements, TFTP, DNSSEC validation, and full dnsmasq configuration parity are not implemented yet.
+<p align="center">
+  <strong>A compatibility-focused Rust rewrite of the dnsmasq core.</strong><br>
+  Secure DNS plumbing with familiar configuration, measurable parity, and an incremental path to DHCP.
+</p>
 
-## Why this project exists
+<p align="center">
+  <a href="#product-tour">Product tour</a> ·
+  <a href="#feature-demo">Feature demo</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#compatibility">Compatibility</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
 
-`dnsmasq` is one of the most widely deployed network daemons in the world: it runs on Linux servers, home routers, OpenWrt devices, and IoT appliances, where it handles DNS and DHCP traffic from untrusted clients. It is an excellent, battle-tested piece of C software—and that is exactly why a compatibility-focused Rust implementation is worth building.
+> [!IMPORTANT]
+> **Project status — early alpha.** The DNS MVP is functional, tested, and CI-verified. DHCPv4, DHCPv6/router advertisements, TFTP, DDNS, DNSSEC validation, and full dnsmasq configuration parity are not implemented yet. Compatibility gaps are tracked explicitly rather than hidden behind silent fallbacks.
 
-`masq-rs` is not a line-by-line translation. It is aiming to become a practical drop-in replacement for the **common dnsmasq deployment profile**:
+## Product Tour
 
-- keep familiar dnsmasq-style configuration and operational behavior;
-- replace memory-unsafe packet parsing and daemon code with Rust;
-- allow incremental, measurable migration instead of a risky big-bang rewrite;
-- make every compatibility gap explicit and testable.
+<p align="center">
+  <a href="docs/assets/video/masq-rs-intro.mp4" title="Play the masq-rs product tour">
+    <img src="docs/assets/video/masq-rs-intro-poster.png" alt="Play the 27.5-second masq-rs product tour video" width="94%">
+  </a>
+</p>
 
-The project succeeds only if it is boring to operate: correct answers, predictable caching, clear failures, and tests that compare behavior against real `dnsmasq`.
+<p align="center">
+  <a href="docs/assets/video/masq-rs-intro.mp4"><strong>▶ Watch the full 27.5-second product tour (MP4)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/assets/video/masq-rs-intro.gif"><strong>Open animated preview (GIF)</strong></a>
+</p>
 
-## What works today
+<details>
+<summary><strong>Preview the tour inline (animated GIF, 3.6 MB)</strong></summary>
+<br/>
 
-| Area | Status | Notes |
+<p align="center">
+  <img src="docs/assets/video/masq-rs-intro.gif" alt="Animated masq-rs product tour: brand, motivation, live DNS demo, capabilities, architecture, and roadmap" width="92%">
+</p>
+
+</details>
+
+| Time | Chapter | What you will see |
 | --- | --- | --- |
-| DNS over UDP | ✅ Implemented | Concurrent request handling with Tokio |
-| DNS over TCP | ✅ Implemented | RFC 1035 two-byte length framing; upstream TCP forwarding |
-| Upstream forwarding | ✅ Implemented | UDP client → UDP upstream; TCP client → TCP upstream; per-server timeout and failover |
-| Domain-specific upstream routing | ✅ Implemented | `server=/corp.example/10.0.0.53#5353`; longest suffix wins |
-| Local `address=` rules | ✅ Implemented | IPv4/IPv6 `A`/`AAAA` answers, longest suffix wins, wildcard `/#/ip` |
-| Local `host-record=` entries | ✅ Implemented | Exact host names, multiple names/IPs, optional TTL |
-| DNS cache | ✅ Implemented | Positive and RFC 2308-style negative caching, TTL adjustment, bounded eviction |
-| EDNS(0) | ✅ Basic | Echoes EDNS presence and DO bit; does not validate DNSSEC |
-| Configuration checker | ✅ Implemented | `masqd check --config ...`, warnings, optional `--strict` |
-| DHCPv4 | 🚧 Planned | Next major milestone |
-| DHCPv6 / Router Advertisement | 🚧 Planned | After DHCPv4 |
-| TFTP / DDNS | 🚧 Planned | Later compatibility work |
-| DNSSEC validation | ⛔ Not planned for v0.1 | Forwarding DO/CD bits works; local validation needs a dedicated design |
-| Full dnsmasq parity | ⛔ Not a v0.1 goal | Compatibility matrix will grow deliberately |
+| `00:00` | **Why masq-rs** | The risk boundary, compatibility-first design, and why Rust is used here |
+| `00:08` | **Live DNS demo** | `masqd check`, server startup, and verified local DNS answers |
+| `00:15` | **Platform capabilities** | Local authority, cache behavior, domain routing, transports, EDNS, operations |
+| `00:20` | **Architecture** | Request flow from DNS client through policy/cache to upstream resolvers |
+| `00:25` | **Roadmap** | Current DNS MVP, differential testing, and DHCPv4 direction |
 
-## Quick start
+## Feature Demo
 
-Requirements: a recent stable Rust toolchain.
+<p align="center">
+  <img src="docs/assets/video/dns-demo.gif" alt="Animated demo of masqd configuration checks, startup, and DNS query responses" width="90%">
+</p>
+
+<p align="center">
+  <sub>Walks through the real <code>masqd</code> commands and verified local-rule responses. No external DNS is required.</sub>
+</p>
+
+The demo shows a complete local flow:
+
+1. **Validate configuration** — `masqd check --config examples/masqd.conf` reports the effective listener, cache size, and local rules.
+2. **Start the service** — `masqd run` listens for DNS over both UDP and TCP.
+3. **Answer locally** — `address=` and `host-record=` rules return deterministic answers before any upstream lookup.
+4. **Stay observable** — query logging, structured errors, and explicit unsupported-directive warnings make behavior inspectable.
+
+## Why masq-rs
+
+`dnsmasq` is one of the most widely deployed network daemons in the world. It runs on Linux servers, home routers, OpenWrt devices, and IoT appliances, where it handles DNS and DHCP traffic from untrusted clients. It is excellent, battle-tested C software — and that is exactly why a compatibility-focused Rust implementation is worth building.
+
+> [!TIP]
+> **Compatibility is the product.** The goal is not to rewrite code in Rust for its own sake. The goal is to replace a memory-unsafe network parser at the edge while preserving the operator's mental model.
+
+| Pillar | What it means in practice |
+| --- | --- |
+| **Memory-safe by construction** | Zero `unsafe` in project code today. DNS packet handling goes through the safe APIs of [`hickory-proto`](https://crates.io/crates/hickory-proto). |
+| **Compatibility-first** | dnsmasq-style directives, explicit warnings for unsupported options, `--strict` gates, and a roadmap built around differential parity tests. |
+| **Incremental by design** | Ship a useful DNS MVP first, harden it against real dnsmasq behavior, then add DHCPv4 and companion protocols without a risky big-bang rewrite. |
+
+The project succeeds only if it is boring to operate: **correct answers, predictable caching, clear failures, and measurable parity.**
+
+## Features
+
+| | | |
+| --- | --- | --- |
+| **DNS over UDP + TCP**<br>Concurrent request handling with Tokio and RFC 1035 two-byte TCP framing. | **Local authority**<br>Exact `host-record=` entries and suffix-matched `address=` rules with longest-suffix precedence. | **TTL-aware cache**<br>Positive answers, SOA-backed negative caching, TTL decrementing, and bounded eviction. |
+| **Domain-specific routing**<br>`server=/corp.example/10.0.0.53#5353` with longest-suffix selection and round-robin upstream rotation. | **EDNS-aware caching**<br>Echoes EDNS presence and the DO bit; keeps option-bearing queries such as cookies or ECS out of shared cache. | **Operational controls**<br>`masqd check`, strict configuration gates, clear line-numbered errors, and query logging. |
+| **Deterministic local rules**<br>IPv4/IPv6 `A`/`AAAA` answers, `/#/ip` wildcard support, and non-matching types answered locally as NODATA. | **Upstream resilience**<br>Per-upstream timeout, candidate failover, response identity/question validation, and clean TCP handling. | **Secure defaults**<br>Loopback-only listener by default, no silent upstream fallback, and no `unsafe` in project code. |
+
+## Architecture
+
+<p align="center">
+  <img src="docs/assets/architecture.png" alt="masq-rs architecture: DNS clients connect to masqd, which contains local rules, TTL cache, domain router, config loader, and upstream forwarding" width="96%">
+</p>
+
+### Request lifecycle
+
+1. **Load and validate** — `masqd` parses the dnsmasq-style configuration, reports unsupported directives, and fails on malformed values.
+2. **Accept the query** — the DNS service receives a UDP datagram or a length-prefixed TCP message.
+3. **Check local policy** — exact `host-record=` entries win first; `address=` rules follow longest-suffix precedence.
+4. **Consult the cache** — positive and SOA-backed negative answers are served with decremented TTLs; client-specific EDNS queries bypass shared cache.
+5. **Route or forward** — when not local or cached, the domain router chooses the longest matching upstream set, applies timeout/failover, validates the response, and caches it when safe.
+
+### Module map
+
+| Module | Responsibility |
+| --- | --- |
+| [`src/config.rs`](src/config.rs) | dnsmasq-style parser, validation, warnings, and strict-mode input |
+| [`src/domain.rs`](src/domain.rs) | Normalized DNS names, label-boundary suffix matching, and name equality |
+| [`src/cache.rs`](src/cache.rs) | Cache keys, positive/negative TTL policy, EDNS isolation, and eviction |
+| [`src/dns.rs`](src/dns.rs) | UDP/TCP serving, local rules, upstream exchanges, and response construction |
+| [`src/main.rs`](src/main.rs) | `masqd` CLI (`check`, `run`), logging, listeners, and clean shutdown |
+
+## Quick Start
+
+**Requirements:** stable Rust `1.85+`.
 
 ```bash
+git clone https://github.com/zuoanCo/masq-rs.git
+cd masq-rs
+
 # Validate the example configuration
 cargo run -- check --config examples/masqd.conf
 
-# Start the server on 127.0.0.1:5353
+# Start the DNS server on 127.0.0.1:5353
 cargo run -- run --config examples/masqd.conf
 ```
 
-In another terminal:
+Query it from another terminal:
 
 ```bash
 dig @127.0.0.1 -p 5353 router.lan A
@@ -59,99 +160,126 @@ dig @127.0.0.1 -p 5353 www.example.test A
 dig @127.0.0.1 -p 5353 example.com A
 ```
 
-`examples/masqd.conf` binds to loopback on port `5353` so it can be tested without root privileges. Change `port` to `53` and add the appropriate `listen-address` lines for a real deployment.
+`examples/masqd.conf` binds to loopback on port `5353` so it can be tested without root privileges. For a real deployment, change `port` to `53` and add explicit `listen-address` entries for the interfaces you intend to serve.
 
 ## Configuration
 
-The parser intentionally accepts a small, documented **dnsmasq-style** subset. Unsupported directives produce warnings instead of being silently ignored. Use `--strict` to turn warnings into errors in CI or production checks.
+`masq-rs` accepts a focused dnsmasq-style subset. Unsupported directives are reported as warnings; use `--strict` to make them fatal in CI or production gates.
 
-| Directive | Example | Status |
-| --- | --- | --- |
-| `listen-address=<ip>` | `listen-address=127.0.0.1` | Supported; repeatable. Default is loopback only. |
-| `port=<port>` | `port=5353` | Supported; default `53`. |
-| `server=<ip>[#<port>]` | `server=1.1.1.1#53` | Supported; default upstream, repeatable. |
-| `server=/<domain>/<ip>[#<port>]` | `server=/corp.example/10.0.0.53#5353` | Supported; repeatable, longest matching suffix wins. |
-| `no-resolv` | `no-resolv` | Accepted; this project does not read `/etc/resolv.conf` yet. |
-| `address=/<domain>/<ip>` | `address=/example.test/192.0.2.10` | Supported; IPv4 or IPv6. `/#/ip` acts as a wildcard. |
-| `host-record=<names>,<ips>[,<ttl>]` | `host-record=router.lan,192.168.1.1,120` | Supported; multiple host names and IPs are accepted. |
-| `cache-size=<entries>` | `cache-size=2048` | Supported; `0` disables caching. |
-| `local-ttl=<seconds>` | `local-ttl=60` | Supported; default `0`, matching dnsmasq's local-record default. |
-| `log-queries` | `log-queries` | Supported. |
-| `upstream-timeout-ms=<ms>` | `upstream-timeout-ms=2000` | Project extension; range `50..=30000`. |
+```ini
+listen-address=127.0.0.1
+port=5353
 
-Configuration notes:
+no-resolv
+server=1.1.1.1
+server=1.0.0.1
 
-- Full-line comments begin with `#`. Inline `#` characters are significant because dnsmasq uses `#` for upstream ports (`10.0.0.53#5353`).
-- The default listener is `127.0.0.1:53`. This is a deliberate safety choice; pass `listen-address` explicitly to expose a public or LAN interface.
-- `server=/domain/...` entries select the most specific matching domain, then rotate across that domain's upstreams. Default upstreams are used when no domain rule matches.
-- IPv6 upstreams can be written as `server=[2001:db8::1]#5353`.
-- Unsupported directives such as `dhcp-range` or `conf-dir` are reported as warnings for now. See the roadmap below.
+cache-size=2048
+local-ttl=60
+log-queries
 
-## Architecture
+address=/example.test/192.0.2.10
+host-record=router.lan,lan-gateway.lan,192.168.1.1,120
 
-```text
-config file
-    │
-    ▼
-config.rs ──► validated Config + warnings
-                │
-                ▼
-            dns.rs: DnsService
-             ├── local host-record / address rules
-             ├── cache.rs: TTL-aware, bounded answer cache
-             └── upstream forwarding (UDP/TCP, domain routing)
+# Route a private suffix to a dedicated resolver:
+# server=/corp.example/10.0.0.53#5353
 ```
 
-- `src/config.rs` — dnsmasq-style parser and validation.
-- `src/domain.rs` — normalized DNS name comparisons and suffix matching.
-- `src/cache.rs` — cache keys, TTL handling, negative caching, bounded eviction.
-- `src/dns.rs` — UDP/TCP server, local rules, forwarding, response construction.
-- `src/main.rs` — `masqd` CLI (`check`, `run`) and shutdown handling.
+See the full [Configuration Reference](docs/configuration.md) for syntax, matching precedence, cache and EDNS semantics, supported directives, and compatibility notes.
 
-No `unsafe` is used in the project today. All packet handling goes through the safe APIs of [`hickory-proto`](https://crates.io/crates/hickory-proto).
+## Compatibility
 
-## Development and validation
+Status snapshot for the current DNS MVP:
+
+| Capability | Status | Notes |
+| --- | --- | --- |
+| DNS over UDP | ✅ Shipped | Concurrent request handling with Tokio |
+| DNS over TCP | ✅ Shipped | Length-prefixed TCP serving; TCP clients forward over TCP |
+| Upstream forwarding | ✅ Shipped | UDP/TCP upstreams, timeout, failover, and response validation |
+| Domain-specific routing | ✅ Shipped | `server=/domain/ip#port`; longest suffix wins |
+| Local `address=` rules | ✅ Shipped | IPv4/IPv6, suffix matching, `/#/ip` wildcard |
+| Local `host-record=` entries | ✅ Shipped | Exact names, multiple names/IPs, optional TTL |
+| Positive and negative cache | ✅ Shipped | SOA-backed negative TTLs, decrementing hits, bounded eviction |
+| EDNS(0) | ✅ Basic | Presence and DO bit echo; no local DNSSEC validation |
+| Configuration checker | ✅ Shipped | Warnings, line-aware errors, optional `--strict` |
+| DHCPv4 | 🚧 Planned | Next major milestone (`v0.3.0 - DHCPv4`) |
+| DHCPv6 / Router Advertisement | 🚧 Planned | After DHCPv4 |
+| TFTP / DDNS | 🚧 Planned | Later compatibility work |
+| Full dnsmasq parity | ⛔ Not a v0.1 goal | Compatibility matrix will grow deliberately |
+
+## Roadmap
+
+| Milestone | Focus | Status |
+| --- | --- | --- |
+| **M0 — Foundation** | Repository, CI, license, configuration model | ✅ Complete |
+| **M1 — DNS MVP** | UDP/TCP server, cache, local rules, upstream routing, tests | ✅ Complete |
+| **M2 — Compatibility hardening** | Differential dnsmasq harness, fuzzing, config includes, addn-hosts, parity matrix | 🚧 In progress |
+| **M3 — DHCPv4** | Packet codec, deterministic lease allocator, state machine, persistent leases | ⏭ Next |
+| **M4 — Dual-stack & protocols** | DHCPv6, router advertisements, TFTP, DDNS | 📋 Planned |
+| **M5 — Deployment** | systemd unit, container image, OpenWrt packaging, metrics | 📋 Planned |
+
+### Contribution-ready work
+
+| Issue | Area | Labels |
+| --- | --- | --- |
+| [#1](https://github.com/zuoanCo/masq-rs/issues/1) | Differential test harness against real dnsmasq | `enhancement` · `help wanted` |
+| [#2](https://github.com/zuoanCo/masq-rs/issues/2) | Fuzz config parsing and DNS packet handling | `enhancement` · `help wanted` |
+| [#3](https://github.com/zuoanCo/masq-rs/issues/3) | `conf-file`, `conf-dir`, and `addn-hosts` | `good first issue` |
+| [#4](https://github.com/zuoanCo/masq-rs/issues/4) | DHCPv4 packet codec and lease allocator | `help wanted` |
+| [#5](https://github.com/zuoanCo/masq-rs/issues/5) | DHCPv4 server and persistent lease store | `enhancement` |
+| [#6](https://github.com/zuoanCo/masq-rs/issues/6) | Container image and systemd unit examples | `good first issue` |
+
+## Development & Quality
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-targets --all-features
+cargo build --release --locked
 ```
 
-The test suite currently contains 15 tests covering configuration parsing, domain matching, cache behavior, static records, EDNS, domain-specific upstream routing, UDP forwarding/caching, and TCP length-prefixed framing. Tests use local mock upstreams and do not require internet access.
+| Quality gate | Current state |
+| --- | --- |
+| Unit and integration tests | **15 passing** — 11 unit + 4 integration |
+| Formatting and lint | `rustfmt` clean; `clippy -D warnings` clean |
+| Release build | Verified locally with `--locked` |
+| Continuous integration | GitHub Actions on `main` and pull requests |
+| Project `unsafe` | **0** in project code |
 
-## Roadmap
+All integration tests use local mock upstreams and require no external DNS or internet access.
 
-- **M0 — Foundation:** repository, CI, license, configuration model. ✅
-- **M1 — DNS MVP:** UDP/TCP server, caching, local rules, upstream routing, tests. ✅
-- **M2 — Compatibility hardening:** differential tests against real `dnsmasq`, fuzzing, clearer parity matrix, `addn-hosts` inputs and config includes, query/control tooling, packaging.
-- **M3 — DHCPv4:** range allocation, DISCOVER/OFFER/REQUEST/ACK/NAK, lease persistence, options, renewal, conflict handling.
-- **M4 — Dual-stack and companion protocols:** DHCPv6, router advertisements, TFTP, DDNS.
-- **M5 — Deployment:** systemd unit, container image, OpenWrt packaging, metrics and operational diagnostics.
+<details>
+<summary><strong>Non-goals and design boundaries</strong></summary>
+<br/>
 
-See the [open issues](https://github.com/zuoanCo/masq-rs/issues) for concrete work items. High-value first contributions are compatibility tests, fuzz harnesses, config parser coverage, and protocol edge cases.
+- **No one-shot, line-by-line rewrite** of every dnsmasq feature.
+- **No custom DNS parser or cryptographic primitive** when a well-reviewed Rust crate already exists.
+- **No claim of security from language alone** — protocol state machines, access control, configuration semantics, and supply-chain risk still require tests, review, and fuzzing.
+- **No silent behavior drift** — unsupported directives and unimplemented compatibility behavior are surfaced explicitly.
 
-## Non-goals for now
-
-- A one-shot, line-by-line rewrite of every dnsmasq feature.
-- Replacing the Linux kernel's networking stack or acting as a home-router firmware.
-- Claiming security from the language alone: protocol state machines, path handling, access control, and configuration semantics still require tests, review, and fuzzing.
-- Building a custom DNS parser or cryptographic primitive when a well-reviewed Rust crate already exists.
+</details>
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Compatibility work should include a reproducible test or a clear explanation of which dnsmasq behavior is being matched.
+Contributions are welcome — especially compatibility fixtures, fuzzing, configuration parser coverage, and protocol edge cases.
 
-## Security
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Pick an issue from the [issue tracker](https://github.com/zuoanCo/masq-rs/issues) or open a focused proposal.
+3. Include a reproducible test or a clear dnsmasq comparison when claiming compatibility.
+4. Run the full quality gate before opening a pull request.
 
-Please do not open public issues for suspected vulnerabilities. See [SECURITY.md](SECURITY.md) for the reporting process.
+Security issues must follow [SECURITY.md](SECURITY.md) and should not be reported in public issues.
 
 ## License
 
-Licensed under either of
+Licensed under either of:
 
 - Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
 - MIT license ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+
+<p align="center">
+  <sub>Built with Rust · DNS protocol support via hickory-proto · Designed for measurable dnsmasq compatibility</sub>
+</p>
 

@@ -55,3 +55,14 @@ Please include:
 - whether real dnsmasq behaves differently for the same input.
 
 Security issues must follow [SECURITY.md](SECURITY.md).
+
+## Regenerating README media
+
+The hero graphics, architecture diagram, product tour MP4, and demo GIFs are generated from source with:
+
+```bash
+pip install pillow numpy imageio-ffmpeg
+python scripts/render_media.py
+```
+
+Outputs are written to `docs/assets/` and `docs/assets/video/`. Keep generated asset changes in the same pull request as any copy or layout changes that require them.
