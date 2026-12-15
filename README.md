@@ -5,6 +5,8 @@
 <p align="center">
   <a href="https://github.com/zuoanCo/masq-rs/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/zuoanCo/masq-rs/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI status">
+  </a>  <a href="https://github.com/zuoanCo/masq-rs/actions/workflows/security.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/zuoanCo/masq-rs/security.yml?branch=main&style=for-the-badge&logo=github&logoColor=white&label=Security" alt="Security workflow status">
   </a>
   <a href="https://www.rust-lang.org/">
     <img src="https://img.shields.io/badge/Rust-1.85%2B-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 1.85+">
@@ -303,6 +305,7 @@ at your option.
 <p align="center">
   <sub>Built with Rust · DNS protocol support via hickory-proto · Designed for measurable dnsmasq compatibility</sub>
 </p>
+
 
 
 
