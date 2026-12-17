@@ -164,6 +164,14 @@ dig @127.0.0.1 -p 5353 example.com A
 ```
 
 `examples/masqd.conf` binds to loopback on port `5353` so it can be tested without root privileges. For a real deployment, change `port` to `53` and add explicit `listen-address` entries for the interfaces you intend to serve.
+### Troubleshooting the quick start
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| `masqd check` warns about unsupported directives | The configuration uses dnsmasq options outside the supported subset | Remove them, or keep them knowingly; use `--strict` to make them fatal in CI |
+| Non-local queries return `SERVFAIL` | No upstream resolver configured | Add `server=<ip>` or a domain-specific `server=/domain/<ip>` route |
+| Startup fails with an address-in-use error | Another resolver (for example systemd-resolved or dnsmasq) owns the port | Change `port=` or stop the other service |
+| `dig` times out | The daemon is not listening on the address or port being queried | Check `listen-address` and `port` (defaults to loopback `127.0.0.1:53`) |
 
 ## Configuration
 
