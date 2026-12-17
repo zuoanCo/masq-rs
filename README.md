@@ -188,7 +188,7 @@ host-record=router.lan,lan-gateway.lan,192.168.1.1,120
 # server=/corp.example/10.0.0.53#5353
 ```
 
-See the full [Configuration Reference](docs/configuration.md) for syntax, matching precedence, cache and EDNS semantics, supported directives, and compatibility notes.
+See the full [Configuration Reference](docs/configuration.md) for syntax, matching precedence, cache and EDNS semantics, supported directives, and compatibility notes. Common deployment questions are answered in the [FAQ](docs/faq.md).
 
 ## Compatibility
 
@@ -305,6 +305,7 @@ at your option.
 <p align="center">
   <sub>Built with Rust · DNS protocol support via hickory-proto · Designed for measurable dnsmasq compatibility</sub>
 </p>
+
 
 
 
